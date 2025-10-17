@@ -1,103 +1,84 @@
-import Image from "next/image";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import TripCard from "@/components/TripCard";
+import ReviewsSlider from "@/components/ReviewsSlider";
 
-export default function Home() {
+// ...
+      {/* Reviews */}
+      <ReviewsSlider />
+// ...
+
+
+const trips = [
+  {
+    title: "اسطنبول: سحر التاريخ والحداثة",
+    destination: "تركيا",
+    durationDays: 8,
+    priceFrom: 950,
+    image: "https://images.unsplash.com/photo-1568402132833-2852d257a06a?q=80&w=1200",
+  },
+  {
+    title: "مغامرة البتراء ووادي رم",
+    destination: "الأردن",
+    durationDays: 5,
+    priceFrom: 700,
+    image: "https://images.unsplash.com/photo-1551828014-b31c2a12a522?q=80&w=1200",
+  },
+  {
+    title: "استرخاء على شواطئ شرم الشيخ",
+    destination: "مصر",
+    durationDays: 6,
+    priceFrom: 680,
+    image: "https://images.unsplash.com/photo-1574007391955-f85a18a011a6?q=80&w=1200",
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <Header />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
+      {/* Hero */}
+      <section id="hero" className="relative text-white h-[70vh] flex items-center justify-center text-center">
+        <img
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=2070"
+          alt="Hero"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-black/50" />
+        <div className="relative container mx-auto px-6">
+          <h1 className="text-4xl md:text-6xl font-extrabold mb-4">اكتشف العالم، اصنع ذكريات لا تُنسى</h1>
+          <p className="text-lg md:text-2xl mb-8 max-w-3xl mx-auto">
+            نصمم لك تجارب سفر فريدة — مع رحلات داخلية وخارجية.
+          </p>
+          <a href="#trips" className="bg-amber-500 text-indigo-900 px-8 py-4 rounded-full font-bold text-lg hover:bg-amber-400 transition">
+            تصفّح الرحلات
           </a>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      {/* Trips */}
+      <section id="trips" className="py-16 md:py-24 bg-gray-100">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900">رحلاتنا المميزة</h2>
+            <p className="text-lg text-gray-600 mt-2">تم تصميمها بعناية لتناسب كل الأذواق</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {trips.map((t) => (
+              <TripCard key={t.title} trip={t} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Reviews placeholder */}
+      <section id="reviews" className="py-20 bg-white text-center">
+        <h2 className="text-3xl font-extrabold text-gray-900 mb-6">آراء المسافرين</h2>
+        <p className="text-gray-500">سيظهر هنا شريط تقييمات المسافرين قريبًا...</p>
+      </section>
+
+      <Footer />
+    </>
   );
 }
