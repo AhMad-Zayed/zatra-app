@@ -1,10 +1,10 @@
-import { reviewsMock } from "../lib/reviewsMock"; // use relative for now
+import { reviewsMock } from "@/lib/reviews";
 import Stars from "./Stars";
 
-export default async function ReviewsSlider() {
+export default function ReviewsSlider() {
   const latest = [...reviewsMock]
-    .sort((a,b)=> b.createdAt.localeCompare(a.createdAt))
-    .slice(0,6);
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 6);
 
   if (!latest.length) return null;
 
