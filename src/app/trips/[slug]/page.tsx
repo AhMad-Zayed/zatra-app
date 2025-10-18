@@ -1,154 +1,100 @@
-import { notFound } from 'next/navigation';
-import type { Metadata } from 'next';
-import Image from 'next/image';
+import { notFound } from "next/navigation";
+import { MOCK_TRIPS, getTripStatus } from "@/lib/trips";
+import TripDetails from "@/components/TripDetails";
+import Image from "next/image";
+import { FaMapMarkerAlt, FaClock } from "react-icons/fa";
 
-import { MOCK_TRIPS, getActiveTrips } from '@/lib/trips'; // يفضل استخدام getActiveTrips لاحقاً لما توصل WP
-import TripDetails from '@/components/TripDetails';
-import TripReviews from '@/components/TripReviews';
-import AdminSharePanel from '@/components/AdminSharePanel';
-import TripCard from '@/components/TripCard';
+type Props = {
+  params: { slug: string };
+};
 
-// اختياري: إعادة توليد الصفحة كل ساعة
-export const revalidate = 3600;
-
-// لو بدك تمنع صفحات Slug غير المعرّفة بالستاتيك
-export const dynamicParams = false;
-
-// نبني صفحات الاستاتيك لكل الرحلات
 export async function generateStaticParams() {
   return MOCK_TRIPS.map((trip) => ({ slug: trip.slug }));
 }
 
-// ميتاداتا ديناميكية مع fallback آمن لو الوصف مش موجود
-export async function generateMetadata(
-  { params }: { params: { slug: string } }
-): Promise<Metadata> {
-  const trip = MOCK_TRIPS.find((p) => p.slug === params.slug);
+export default function TripPage({ params }: Props) {
+  const trip = MOCK_TRIPS.find((t) => t.slug === params.slug);
 
-  if (!trip) {
-    return {
-      title: 'الرحلة غير موجودة | شركة زعترة للسياحة',
-      description: 'عذراً، لم نتمكن من العثور على الرحلة المطلوبة.',
-      robots: { index: false, follow: false },
-    };
-  }
+  if (!trip) return notFound();
 
-  const title = `${trip.title} | شركة زعترة للسياحة`;
-  const description =
-    // استخدم أي حقل بديل متاح عندك (seoDescription, excerpt, ...). هذا fallback بسيط:
-    `رحلة إلى ${trip.tripDetails.destination} لمدة ${trip.tripDetails.durationDays} أيام. أسعار تبدأ من ₪${trip.tripDetails.priceFrom}.`;
-
-  const ogImage = trip.tripDetails.heroImage?.node?.sourceUrl;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: `/trips/${trip.slug}` },
-    openGraph: {
-      title,
-      description,
-      type: 'article',
-      url: `/trips/${trip.slug}`,
-      images: ogImage ? [{ url: ogImage }] : undefined,
-      locale: 'ar_PS',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: ogImage ? [ogImage] : undefined,
-    },
-  };
-}
-
-// صفحة التفاصيل
-export default function TripPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams?: { [key: string]: string | string[] | undefined };
-}) {
-  const trip = MOCK_TRIPS.find((p) => p.slug === params.slug);
-  if (!trip) {
-    return notFound();
-  }
-
-  // اختر رحلات ذات صلة (يفضّل فعّالة فقط)
-  const active = getActiveTrips?.() ?? MOCK_TRIPS;
-  const relatedTrips = active.filter((t) => t.slug !== trip.slug).slice(0, 3);
-
-  const showAdminPanel = searchParams?.admin === '1';
-
-  // JSON-LD (سكيما منظمة للرحلة) — مفيد جداً للـ SEO
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Trip',
-    name: trip.title,
-    image: [trip.tripDetails.heroImage?.node?.sourceUrl].filter(Boolean),
-    description: `رحلة إلى ${trip.tripDetails.destination} لمدة ${trip.tripDetails.durationDays} أيام.`,
-    offers: {
-      '@type': 'Offer',
-      price: trip.tripDetails.priceFrom,
-      priceCurrency: 'ILS',
-      availability: 'https://schema.org/InStock',
-    },
-    // أضف تواريخ الانطلاق إن رغبت:
-    // itinerary: trip.tripDetails.departures.map(d => ({ '@type': 'Event', startDate: d.depDate }))
-  };
+  const { tripDetails } = trip;
+  const { status } = getTripStatus(trip);
 
   return (
-    <>
-      {/* Hero Section */}
-      <section className="relative h-[60vh] min-h-[400px] flex items-end justify-start text-white">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src={trip.tripDetails.heroImage.node.sourceUrl}
-            alt={trip.title}
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
-        </div>
-        <div className="relative z-10 container mx-auto px-6 pb-10">
-          <h1 className="text-4xl md:text-5xl font-extrabold drop-shadow-lg max-w-3xl">
+    <div className="bg-gray-50">
+      <div className="relative w-full h-[400px] md:h-[500px]">
+        <Image
+          src={
+            tripDetails.heroImage?.node?.sourceUrl ||
+            "https://placehold.co/1200x500/a3bffa/ffffff?text=Zaatra+Travel"
+          }
+          alt={trip.title}
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+          <h1 className="text-white text-4xl md:text-5xl font-extrabold text-center drop-shadow-lg">
             {trip.title}
           </h1>
         </div>
-      </section>
-
-      {/* Structured Data */}
-      <script
-        type="application/ld+json"
-        // @ts-ignore: JSON.stringify types
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
-      {/* Main Content */}
-      <div className="bg-gray-50 py-12">
-        <div className="container mx-auto px-6">
-          <TripDetails trip={trip} />
-          <TripReviews tripSlug={trip.slug} tripTitle={trip.title} />
-          {showAdminPanel && <AdminSharePanel trip={trip} />}
-        </div>
       </div>
 
-      {/* Related Trips */}
-      {relatedTrips.length > 0 && (
-        <section className="bg-gray-100 py-16">
-          <div className="container mx-auto px-6">
-            <h3 className="text-2xl font-bold text-gray-900 mb-8 text-center">
-              قد تعجبك أيضاً هذه الرحلات
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {relatedTrips.map((t) => (
-                <TripCard key={t.slug} trip={t} />
-              ))}
-            </div>
+      <div className="container mx-auto px-6 py-12">
+        <div className="mb-8">
+          <div className="flex flex-wrap items-center gap-4 text-gray-600">
+            <span className="inline-flex items-center gap-2">
+              <FaMapMarkerAlt className="text-indigo-500" />
+              {tripDetails.destination}
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <FaClock className="text-indigo-500" />
+              {tripDetails.durationDays} أيام
+            </span>
           </div>
-        </section>
-      )}
-    </>
+
+          <div className="mt-4">
+            {status === "انتهت" && (
+              <span className="inline-block bg-red-600 text-white text-sm font-semibold px-4 py-1 rounded-full">
+                انتهت
+              </span>
+            )}
+            {status === "مقاعد محدودة" && (
+              <span className="inline-block bg-amber-400 text-indigo-900 text-sm font-semibold px-4 py-1 rounded-full">
+                مقاعد محدودة
+              </span>
+            )}
+            {status === "متاحة" && (
+              <span className="inline-block bg-green-500 text-white text-sm font-semibold px-4 py-1 rounded-full">
+                متاحة الآن
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ✅ وصف وتفاصيل الرحلة */}
+        <TripDetails trip={trip} />
+
+        {/* ✅ السعر */}
+        <div className="mt-8 bg-white p-6 rounded-2xl shadow flex justify-between items-center">
+          <div>
+            <span className="text-sm text-gray-500">السعر يبدأ من</span>
+            <p className="text-3xl font-bold text-indigo-700">
+              ₪{tripDetails.priceFrom.toLocaleString()}
+            </p>
+          </div>
+          <button
+            disabled={status === "انتهت"}
+            className={`px-6 py-3 rounded-lg font-semibold transition ${
+              status === "انتهت"
+                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                : "bg-indigo-600 text-white hover:bg-indigo-700"
+            }`}
+          >
+            احجز الآن
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

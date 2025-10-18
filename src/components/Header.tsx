@@ -2,29 +2,28 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaInstagram,
-  FaFacebookF,
-  FaBars,
-  FaTimes,
-} from "react-icons/fa";
+import { FaPhoneAlt, FaEnvelope, FaInstagram, FaFacebookF, FaBars, FaTimes } from "react-icons/fa";
 import { usePathname } from "next/navigation";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  // بيانات الاتصال من env (اختياري)
   const phone = process.env.NEXT_PUBLIC_PHONE ?? "+970599123456";
   const phoneDisplay = process.env.NEXT_PUBLIC_PHONE_DISPLAY ?? "0599-123-456";
   const email = process.env.NEXT_PUBLIC_EMAIL ?? "info@zatratravel.com";
 
-  // أغلق قائمة الموبايل عند تغيير الصفحة
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+  
+  const navLinks = [
+    { href: '/', label: 'الرئيسية' },
+    { href: '/trips', label: 'كل الرحلات' },
+    { href: '/compass', label: 'بوصلة زعترة' },
+    { href: '/about', label: 'من نحن' },
+    { href: '/contact', label: 'تواصل معنا' },
+  ];
 
   return (
     <>
@@ -32,40 +31,20 @@ export default function Header() {
       <div className="bg-gray-800 text-white text-xs sm:text-sm">
         <div className="container mx-auto flex items-center justify-between px-6 py-2">
           <div className="flex items-center gap-4">
-            <a
-              href={`tel:${phone.replace(/\s+/g, "")}`}
-              className="flex items-center gap-2 transition hover:text-amber-400"
-              aria-label={`اتصال هاتفي على ${phoneDisplay}`}
-            >
+            <a href={`tel:${phone.replace(/\s+/g, "")}`} className="flex items-center gap-2 transition hover:text-amber-400" aria-label={`اتصال هاتفي على ${phoneDisplay}`}>
               <FaPhoneAlt className="shrink-0" />
               <span className="hidden sm:inline">{phoneDisplay}</span>
             </a>
-            <a
-              href={`mailto:${email}`}
-              className="hidden items-center gap-2 transition hover:text-amber-400 sm:flex"
-              aria-label={`مراسلة بريدية إلى ${email}`}
-            >
+            <a href={`mailto:${email}`} className="hidden items-center gap-2 transition hover:text-amber-400 sm:flex" aria-label={`مراسلة بريدية إلى ${email}`}>
               <FaEnvelope className="shrink-0" />
               <span>{email}</span>
             </a>
           </div>
           <div className="flex items-center gap-4">
-            <a
-              href="https://facebook.com/zataratraviling"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-amber-400"
-              aria-label="فيسبوك زعترة"
-            >
+            <a href="https://facebook.com/zataratraviling" target="_blank" rel="noopener noreferrer" className="transition hover:text-amber-400" aria-label="فيسبوك زعترة">
               <FaFacebookF />
             </a>
-            <a
-              href="https://instagram.com/zatra_tours_travel"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-amber-400"
-              aria-label="انستغرام زعترة"
-            >
+            <a href="https://instagram.com/zatra_tours_travel" target="_blank" rel="noopener noreferrer" className="transition hover:text-amber-400" aria-label="انستغرام زعترة">
               <FaInstagram />
             </a>
           </div>
@@ -74,29 +53,22 @@ export default function Header() {
 
       {/* Main Header */}
       <header className="sticky top-0 z-50 bg-white shadow-sm md:bg-white/95 md:backdrop-blur-md">
-        <nav
-          className="container mx-auto flex items-center justify-between px-6 py-4"
-          aria-label="التنقل الرئيسي"
-        >
+        <nav className="container mx-auto flex items-center justify-between px-6 py-4" aria-label="التنقل الرئيسي">
           <Link href="/" className="text-3xl font-extrabold text-indigo-600">
             زعترة
           </Link>
 
           {/* Desktop Menu */}
-          <div className="hidden items-center space-x-8 space-x-reverse font-semibold md:flex">
-            <Link href="/" className="transition text-gray-700 hover:text-indigo-600">
-              الرئيسية
-            </Link>
-            <Link href="/about" className="transition text-gray-700 hover:text-indigo-600">
-              من نحن
-            </Link>
-            {/* رابط داخل الصفحة الرئيسية بدون إعادة تحميل كامل */}
-            <Link
-              href={{ pathname: "/", hash: "trips" }}
-              className="transition text-gray-700 hover:text-indigo-600"
-            >
-              رحلاتنا
-            </Link>
+          <div className="hidden items-center space-x-reverse font-bold text-gray-600 lg:space-x-10 space-x-8 md:flex">
+            {navLinks.map(link => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`transition hover:text-indigo-600 ${pathname === link.href ? 'text-indigo-600' : 'text-gray-700'}`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
 
           {/* Mobile Toggle */}
@@ -116,28 +88,13 @@ export default function Header() {
         {/* Mobile Menu */}
         <div
           id="mobile-menu"
-          className={`md:hidden border-t bg-white px-6 transition-all duration-300 ${
-            isMenuOpen ? "max-h-60 opacity-100 py-4" : "max-h-0 overflow-hidden opacity-0"
-          }`}
+          className={`md:hidden border-t bg-white px-6 transition-all duration-300 ${isMenuOpen ? "max-h-96 opacity-100 py-4" : "max-h-0 overflow-hidden opacity-0"}`}
         >
-          <Link
-            href="/"
-            className="block py-2 text-gray-700 transition hover:text-indigo-600"
-          >
-            الرئيسية
-          </Link>
-          <Link
-            href="/about"
-            className="block py-2 text-gray-700 transition hover:text-indigo-600"
-          >
-            من نحن
-          </Link>
-          <Link
-            href={{ pathname: "/", hash: "trips" }}
-            className="block py-2 text-gray-700 transition hover:text-indigo-600"
-          >
-            رحلاتنا
-          </Link>
+          {navLinks.map(link => (
+            <Link key={link.href} href={link.href} className="block py-2 text-gray-700 transition hover:text-indigo-600">
+              {link.label}
+            </Link>
+          ))}
         </div>
       </header>
     </>
