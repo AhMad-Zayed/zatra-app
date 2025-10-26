@@ -1,12 +1,11 @@
 "use client";
 
 import { useMemo, useState, useCallback } from "react";
-import { Trip } from "@/lib/trips";
+import type { Trip } from "@/lib/trips";
 import TripCard from "./TripCard";
 import TripFilter from "./TripFilter";
 
-// ✅ تعريف نوع القيم القادمة من TripFilter
-type FilterValues = {
+export type FilterValues = {
   search: string;
   destination: string;
   type: string;
@@ -14,10 +13,12 @@ type FilterValues = {
 };
 
 export default function FilteredTripList({ trips }: { trips: Trip[] }) {
-  const baseTrips = useMemo<Trip[]>(() => (Array.isArray(trips) ? trips : []), [trips]);
+  const baseTrips = useMemo<Trip[]>(
+    () => (Array.isArray(trips) ? trips : []),
+    [trips]
+  );
   const [filteredTrips, setFilteredTrips] = useState<Trip[]>(baseTrips);
 
-  // ✅ تصفية الرحلات بناءً على الفلاتر
   const handleFilterChange = useCallback(
     (filters: FilterValues) => {
       const searchTerm = (filters.search || "").trim().toLowerCase();
@@ -29,14 +30,13 @@ export default function FilteredTripList({ trips }: { trips: Trip[] }) {
           : Number.MAX_SAFE_INTEGER;
 
       const next = baseTrips.filter((trip) => {
-        // نحول القيم لنصوص آمنة قبل استخدام toLowerCase()
         const title = String(trip.title || "").toLowerCase();
         const destination = String(trip.tripDetails?.destination || "").toLowerCase();
-        const priceFrom = Number(trip.tripDetails?.priceFrom || Number.MAX_SAFE_INTEGER);
+        const priceFrom = Number(
+          trip.tripDetails?.priceFrom ?? Number.MAX_SAFE_INTEGER
+        );
 
         const tripTypeValue = trip.tripDetails?.tripType;
-
-        // التعامل مع نوع الرحلة سواء كان string أو array
         const typeMatches =
           typeFilter === "all" ||
           (Array.isArray(tripTypeValue)
@@ -44,10 +44,7 @@ export default function FilteredTripList({ trips }: { trips: Trip[] }) {
             : String(tripTypeValue || "").toLowerCase() === typeFilter);
 
         const matchesSearch =
-          !searchTerm ||
-          title.includes(searchTerm) ||
-          destination.includes(searchTerm);
-
+          !searchTerm || title.includes(searchTerm) || destination.includes(searchTerm);
         const destMatches = destFilter === "all" || destination === destFilter;
         const priceMatches = priceFrom <= maxPrice;
 
@@ -84,9 +81,7 @@ export default function FilteredTripList({ trips }: { trips: Trip[] }) {
       ) : (
         <div className="text-center py-16 mt-12 bg-white rounded-lg shadow-sm">
           <i className="fas fa-search-minus text-6xl text-gray-300 mb-4" />
-          <h3 className="text-2xl font-bold text-gray-700">
-            لا توجد نتائج تطابق بحثك
-          </h3>
+          <h3 className="text-2xl font-bold text-gray-700">لا توجد نتائج تطابق بحثك</h3>
           <p className="text-gray-500 mt-2">
             جرّب تغيير خيارات الفلتر للعثور على رحلات أخرى.
           </p>

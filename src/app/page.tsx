@@ -1,12 +1,27 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import ReviewsSlider from '@/components/ReviewsSlider';
-import FilteredTripList from '@/components/FilteredTripList';
-import { getActiveTrips } from '@/lib/trips';
+import Image from "next/image";
+import Link from "next/link";
+import ReviewsSlider from "@/components/ReviewsSlider";
+import FilteredTripList from "@/components/FilteredTripList";
 
-export default function HomePage() {
-  // جلب جميع الرحلات النشطة لتمريرها لمكون الفلترة
-  const allActiveTrips = getActiveTrips(); // مكوّن سيرفري، بياناته قابلة للتسلسل
+// ✅ نجلب من GraphQL ثم نحوّل إلى Trip[] القديم
+import { getToursList } from "@/lib/api";
+import { toLegacyTrips } from "@/lib/adapters";
+import type { Trip } from "@/lib/trips";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 600;
+
+export default async function HomePage() {
+  let allActiveTrips: Trip[] = [];
+
+  try {
+    const data = await getToursList({ first: 50 });
+    const nodes = data?.tours?.nodes ?? [];
+    allActiveTrips = toLegacyTrips(nodes); // ⬅️ هنا التحويل إلى Trip[]
+  } catch (e) {
+    console.error("Failed to fetch tours for home:", e);
+    allActiveTrips = []; // حتى لا ينهار SSR
+  }
 
   return (
     <>
@@ -40,7 +55,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Trips Section with Filter */}
+      {/* Trips Section with Filter — التصميم القديم */}
       <section id="trips" className="py-16 md:py-24 bg-gray-100">
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
@@ -48,7 +63,6 @@ export default function HomePage() {
             <p className="text-lg text-gray-600 mt-2">استخدم الفلتر الذكي لإيجاد رحلتك المثالية</p>
           </div>
 
-          {/* المكون التفاعلي للفلترة والرحلات */}
           <FilteredTripList trips={allActiveTrips} />
         </div>
       </section>

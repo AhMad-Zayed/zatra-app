@@ -1,31 +1,30 @@
-// Centralized types for our application
+// القيم المشتركة بين الواجهة والباك-إند
+export type TripType = "domestic" | "international" | "package" | "custom" | string;
 
 export type Trip = {
+  id: number | string;
   title: string;
   slug: string;
-  databaseId: number;
-  content: string; // Main description
-  tripDetails: {
-    priceFrom: number;
-    durationDays: number;
-    destination: string;
-    heroImage: {
-      node: {
-        sourceUrl: string;
-        altText: string;
-      };
-    };
-    // Add other fields from ACF here
-    inclusions: string;
-    exclusions: string;
-    itinerary: string;
-  };
+  destinationSlug: string | null; // مثال: "istanbul", "sharm-el-sheikh"
+  type: TripType | null;          // مثال: "domestic" | "international"
+  price: number | null;           // بالسعر النهائي المستخدم في الفلترة
+  imageUrl: string | null;        // صورة البطاقة
+  startDate?: string | null;
+  endDate?: string | null;
+  durationDays?: number | null;
+  rating?: number | null;
+  featured?: boolean | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+
+  // raw مرجع اختياري للحقل الأصلي (للتصحيح لاحقاً)
+  _raw?: any;
 };
 
-export type Review = {
-  author: { node: { name: string } };
-  content: string;
-  reviewFields: {
-    rating: number;
-  };
+// قيم الفلتر (نفس اللي كنا نستخدمها)
+export type FilterValues = {
+  search: string;
+  destination: string; // slug
+  type: string;        // TripType
+  maxPrice: number;    // 0 يعني “لا حد أعلى”
 };

@@ -1,26 +1,18 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { Trip } from "@/lib/trips";
+import type { Trip } from "@/lib/trips";
 import { FaSearch } from "react-icons/fa";
-
-// 👇 الأفضل توحيد هذا النوع واستعماله في الأب أيضًا
-export type FilterValues = {
-  search: string;
-  destination: string;
-  type: string;
-  maxPrice: number;
-};
+import type { FilterValues } from "./FilteredTripList";
 
 type Props = {
   trips: Trip[];
   onFilterChange: (filters: FilterValues) => void;
 };
 
-const arFmt = new Intl.NumberFormat("EG");
+const arFmt = new Intl.NumberFormat("ar-EG");
 
 export default function TripFilter({ trips, onFilterChange }: Props) {
-  // --- مصادر الخيارات ---
   const destinations = useMemo(
     () => [...new Set(trips.map((t) => t.tripDetails.destination))].sort(),
     [trips]
@@ -31,37 +23,28 @@ export default function TripFilter({ trips, onFilterChange }: Props) {
     [trips]
   );
 
-  // --- حدود الأسعار ---
   const computedMaxPrice = useMemo(() => {
     const max = Math.max(...trips.map((t) => t.tripDetails.priceFrom), 3000);
-    return Math.ceil(max / 100) * 100; // تقريـب لأقرب 100
+    return Math.ceil(max / 100) * 100;
   }, [trips]);
 
   const computedMinPrice = useMemo(() => {
     const min = Math.min(...trips.map((t) => t.tripDetails.priceFrom), 500);
-    return Math.floor(min / 100) * 100; // تقريـب لأقرب 100
+    return Math.floor(min / 100) * 100;
   }, [trips]);
 
-  // --- حالات الفلتر ---
   const [search, setSearch] = useState("");
   const [destination, setDestination] = useState<"all" | string>("all");
   const [type, setType] = useState<"all" | string>("all");
   const [price, setPrice] = useState(computedMaxPrice);
 
-  // مزامنة السعر إذا تغيّر الماكس (مع فرض التقييد ضمن الحدود)
   useEffect(() => {
     setPrice((p) => Math.min(Math.max(p, computedMinPrice), computedMaxPrice));
   }, [computedMaxPrice, computedMinPrice]);
 
-  // ديباونس لإرسال الفلاتر للأب
   useEffect(() => {
     const id = setTimeout(() => {
-      onFilterChange({
-        search,
-        destination,
-        type,
-        maxPrice: price,
-      });
+      onFilterChange({ search, destination, type, maxPrice: price });
     }, 300);
     return () => clearTimeout(id);
   }, [search, destination, type, price, onFilterChange]);
@@ -69,7 +52,7 @@ export default function TripFilter({ trips, onFilterChange }: Props) {
   return (
     <div className="relative z-10 bg-white p-6 rounded-xl shadow-lg">
       <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {/* بحث نصي */}
+        {/* Search */}
         <div className="lg:col-span-1">
           <label htmlFor="filter-search" className="mb-2 block font-semibold text-gray-700">
             بحث
@@ -93,7 +76,7 @@ export default function TripFilter({ trips, onFilterChange }: Props) {
           </div>
         </div>
 
-        {/* الوجهة */}
+        {/* Destination */}
         <div>
           <label htmlFor="filter-destination" className="mb-2 block font-semibold text-gray-700">
             الوجهة
@@ -114,7 +97,7 @@ export default function TripFilter({ trips, onFilterChange }: Props) {
           </select>
         </div>
 
-        {/* نوع الرحلة */}
+        {/* Type */}
         <div>
           <label htmlFor="filter-type" className="mb-2 block font-semibold text-gray-700">
             نوع الرحلة
@@ -135,13 +118,10 @@ export default function TripFilter({ trips, onFilterChange }: Props) {
           </select>
         </div>
 
-        {/* السعر الأقصى */}
+        {/* Max price */}
         <div>
           <label htmlFor="filter-price" className="mb-2 block font-semibold text-gray-700">
-            السعر الأقصى:{" "}
-            <span className="font-bold text-indigo-600">
-              ₪{arFmt.format(price)}
-            </span>
+            السعر الأقصى: <span className="font-bold text-indigo-600">₪{arFmt.format(price)}</span>
           </label>
           <input
             id="filter-price"
